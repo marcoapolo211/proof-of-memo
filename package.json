@@ -1,0 +1,19 @@
+{
+  "name": "proof-of-memo",
+  "version": "0.1.0",
+  "description": "Proof of Memo: prove wallet ownership on tx with a self send memo code. No wallet connection, nothing to sign for a website, no funds received.",
+  "license": "Apache-2.0",
+  "author": "Marco Leon",
+  "homepage": "https://coreumcommunitydao.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcoapolo211/proof-of-memo"
+  },
+  "main": "src/index.js",
+  "files": ["src", "README.md", "SPEC.md", "LICENSE", "NOTICE"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "example": "node examples/server.js"
+  },
+  "engines": { "node": ">=20" }
+}

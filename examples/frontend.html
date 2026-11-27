@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Proof of Memo example front end. Assumes the example server is reachable at /pom on the same origin. -->
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify your wallet</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 16px">
+  <h1>Verify your wallet</h1>
+  <p>No wallet connection and nothing to sign. You send the smallest amount to yourself with a code in the memo.</p>
+  <form id="f"><input id="addr" placeholder="core1..." style="width:100%;padding:10px" autocomplete="off"><button style="margin-top:8px;padding:10px 16px">Get my code</button></form>
+  <div id="out" style="margin-top:20px"></div>
+  <p style="color:#666;font-size:13px">We will never ask you to connect your wallet or send funds to anyone but yourself.</p>
+  <p style="font-size:13px"><a href="https://coreumcommunitydao.com">Verified with Proof of Memo</a></p>
+<script>
+const BASE = '/pom';
+const out = document.getElementById('out');
+let timer;
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault(); clearTimeout(timer);
+  const r = await fetch(BASE + '/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: document.getElementById('addr').value }) });
+  const j = await r.json();
+  if (!r.ok) { out.textContent = j.message || j.error; return; }
+  out.innerHTML = '';
+  const lines = [
+    'Send ' + j.amount.display + ' to yourself: ' + j.sendTo,
+    'Memo: ' + j.memo,
+    'Code expires at ' + new Date(j.expiresAt).toLocaleTimeString() + ' (valid for ' + Math.round(j.ttlSeconds / 60) + ' minutes)',
+  ];
+  for (const t of lines) { const p = document.createElement('p'); p.textContent = t; out.appendChild(p); }
+  const s = document.createElement('p'); s.textContent = 'Waiting for your transaction...'; out.appendChild(s);
+  const poll = async () => {
+    const r2 = await fetch(BASE + '/status?id=' + encodeURIComponent(j.id));
+    const k = await r2.json();
+    if (k.state === 'verified') { s.textContent = 'Verified. Transaction ' + k.verification.txhash; return; }
+    if (!r2.ok) { s.textContent = k.message || k.error; return; }
+    timer = setTimeout(poll, k.nextPollMs || 5000);
+  };
+  poll();
+});
+</script>
+</body>
+</html>
